@@ -108,11 +108,12 @@ func _update_hud() -> void:
 	var open_prayer := PrayerClock.prayer_window_open()
 	if open_prayer != "":
 		window_text = "   [prayer time: %s]" % open_prayer
-	hud.text = "Barakah: %d   Noor: %d%%   Hajj fund: %d / %d\nTime: %s%s" % [
+	hud.text = "Barakah: %d   Noor: %d%%   Hajj fund: %d / %d   FPS: %d\nTime: %s%s" % [
 		GameState.barakah,
 		GameState.noor,
 		GameState.hajj_fund,
 		GameState.HAJJ_TARGET,
+		Engine.get_frames_per_second(),
 		PrayerClock.clock_text(),
 		window_text,
 	]
