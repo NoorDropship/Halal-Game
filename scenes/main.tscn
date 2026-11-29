@@ -1,19 +1,17 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="2_player"]
 
-[sub_resource type="ProceduralSkyMaterial" id="sky_material"]
-
-[sub_resource type="Sky" id="sky"]
-sky_material = SubResource("sky_material")
-
 [sub_resource type="Environment" id="environment"]
-background_mode = 2
-sky = SubResource("sky")
+background_mode = 1
+background_color = Color(0.76, 0.68, 0.55, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.75, 0.7, 0.62, 1)
+ambient_light_energy = 1.2
 
 [sub_resource type="PlaneMesh" id="ground_mesh"]
-size = Vector2(200, 200)
+size = Vector2(120, 120)
 
 [sub_resource type="WorldBoundaryShape3D" id="ground_shape"]
 
@@ -28,8 +26,7 @@ environment = SubResource("environment")
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 30, 0)
-light_energy = 1.2
-shadow_enabled = false
+light_energy = 1.1
 
 [node name="Ground" type="StaticBody3D" parent="."]
 
