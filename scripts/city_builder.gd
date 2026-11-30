@@ -16,9 +16,11 @@ const DOME_COLOR := Color(0.85, 0.68, 0.25)
 const WATER_COLOR := Color(0.25, 0.55, 0.65)
 const AWNING_COLORS := [Color(0.75, 0.25, 0.2), Color(0.3, 0.55, 0.3), Color(0.9, 0.85, 0.75)]
 const LAMP_GLOW := Color(1.0, 0.85, 0.55)
+const QUADRANT_RADIUS := 58.0
 
 var _specs: Array = []
 var _doors: Array = []
+var _quadrant_nodes := {}
 
 
 func _ready() -> void:
@@ -32,6 +34,25 @@ func _ready() -> void:
 	_build_lamps()
 	_build_palms()
 	print("Old Town built: %d buildings" % _specs.size())
+
+
+func _quadrant_of(pos: Vector3) -> int:
+	return (2 if pos.x >= 0.0 else 0) + (1 if pos.z >= 0.0 else 0)
+
+
+func _process(_delta: float) -> void:
+	var player := get_node_or_null("../Player") as Node3D
+	if player == null:
+		return
+	var ppos := player.global_position
+	for quadrant in _quadrant_nodes:
+		var qx := 26.0 if quadrant >= 2 else -26.0
+		var qz := 26.0 if quadrant % 2 == 1 else -26.0
+		var visible := Vector2(ppos.x - qx, ppos.z - qz).length() < QUADRANT_RADIUS
+		if not visible:
+			visible = Vector2(ppos.x, ppos.z).length() < 24.0
+		for node in _quadrant_nodes[quadrant]:
+			(node as Node3D).visible = visible
 
 
 func _tint_ground() -> void:
@@ -96,17 +117,34 @@ func _layout_buildings() -> void:
 
 
 func _instance_buildings() -> void:
+	var all: Array = []
+	all.append_array(_specs)
+	for d in _doors:
+		var dd: Dictionary = d.duplicate()
+		dd["color"] = -1
+		all.append(dd)
 	var groups := {}
-	for spec in _specs:
-		var arr: Array = groups.get(spec["color"], [])
+	for spec in all:
+		var key := "%d_%d" % [spec["color"], _quadrant_of(spec["pos"])]
+		var arr: Array = groups.get(key, [])
 		arr.append(spec)
-		groups[spec["color"]] = arr
-	for color_index in groups:
-		_spawn_multimesh_box(groups[color_index], SANDSTONE_COLORS[color_index])
-	_spawn_multimesh_box(_doors, DOOR_COLOR)
+		groups[key] = arr
+	for key in groups:
+		var parts: PackedStringArray = String(key).split("_")
+		var color_index := int(parts[0])
+		var quadrant := int(parts[1])
+		var color := DOOR_COLOR if color_index == -1 else SANDSTONE_COLORS[color_index]
+		var mmi := _spawn_multimesh_box(groups[key], color)
+		_register_quadrant(quadrant, mmi)
 
 
-func _spawn_multimesh_box(entries: Array, color: Color, emission := Color(0, 0, 0)) -> void:
+func _register_quadrant(quadrant: int, node: Node3D) -> void:
+	var arr: Array = _quadrant_nodes.get(quadrant, [])
+	arr.append(node)
+	_quadrant_nodes[quadrant] = arr
+
+
+func _spawn_multimesh_box(entries: Array, color: Color, emission := Color(0, 0, 0)) -> MultiMeshInstance3D:
 	if entries.is_empty():
 		return
 	var box := BoxMesh.new()
@@ -130,6 +168,7 @@ func _spawn_multimesh_box(entries: Array, color: Color, emission := Color(0, 0, 
 	var mmi := MultiMeshInstance3D.new()
 	mmi.multimesh = mm
 	add_child(mmi)
+	return mmi
 
 
 func _build_colliders() -> void:

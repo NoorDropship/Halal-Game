@@ -7,9 +7,10 @@ extends Node
 signal quality_changed(tier_name: String, auto: bool)
 
 const TIERS := [
-	{"name": "High", "scale": 1.0, "min_fps": 45},
-	{"name": "Medium", "scale": 0.7, "min_fps": 25},
-	{"name": "Low", "scale": 0.45, "min_fps": 0},
+	{"name": "High", "scale": 1.0, "drop_below": 30.0},
+	{"name": "Medium", "scale": 0.7, "drop_below": 18.0},
+	{"name": "Low", "scale": 0.5, "drop_below": 10.0},
+	{"name": "Potato", "scale": 0.35, "drop_below": 0.0},
 ]
 const CHECK_INTERVAL := 2.0
 const WARMUP_SECONDS := 8.0
@@ -34,11 +35,11 @@ func _process(delta: float) -> void:
 
 func _auto_adjust() -> void:
 	var fps := Engine.get_frames_per_second()
-	while current_tier < TIERS.size() - 1 and fps < TIERS[current_tier + 1]["min_fps"]:
+	while current_tier < TIERS.size() - 1 and fps < TIERS[current_tier]["drop_below"]:
 		_apply_tier(current_tier + 1)
 
 
-## Q key: step down manually; wrapping past Low returns to auto High.
+## Q key: step down manually; wrapping past the last tier returns to auto High.
 func cycle_tier() -> void:
 	if current_tier >= TIERS.size() - 1:
 		auto_mode = true
