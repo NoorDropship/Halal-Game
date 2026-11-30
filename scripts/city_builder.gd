@@ -133,7 +133,7 @@ func _instance_buildings() -> void:
 		var parts: PackedStringArray = String(key).split("_")
 		var color_index := int(parts[0])
 		var quadrant := int(parts[1])
-		var color := DOOR_COLOR if color_index == -1 else SANDSTONE_COLORS[color_index]
+		var color: Color = DOOR_COLOR if color_index == -1 else SANDSTONE_COLORS[color_index]
 		var mmi := _spawn_multimesh_box(groups[key], color)
 		_register_quadrant(quadrant, mmi)
 
