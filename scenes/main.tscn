@@ -1,8 +1,9 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="2_player"]
 [ext_resource type="Script" path="res://scripts/city_builder.gd" id="3_city"]
+[ext_resource type="Script" path="res://scripts/npc_manager.gd" id="4_npc"]
 
 [sub_resource type="Environment" id="environment"]
 background_mode = 1
@@ -39,6 +40,9 @@ shape = SubResource("ground_shape")
 
 [node name="CityBuilder" type="Node3D" parent="."]
 script = ExtResource("3_city")
+
+[node name="NPCManager" type="Node3D" parent="."]
+script = ExtResource("4_npc")
 
 [node name="Player" parent="." instance=ExtResource("2_player")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 12)

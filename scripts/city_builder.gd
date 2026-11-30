@@ -304,3 +304,10 @@ func _build_palms() -> void:
 		fronds.append({"pos": Vector3(p.x, 4.1, p.z), "size": Vector3(2.8, 0.6, 2.8)})
 	_spawn_multimesh_box(trunks, Color(0.45, 0.33, 0.22))
 	_spawn_multimesh_box(fronds, Color(0.3, 0.5, 0.25))
+
+
+func door_positions() -> Array:
+	var out: Array = []
+	for d in _doors:
+		out.append(d["pos"])
+	return out
