@@ -15,6 +15,7 @@ config/features=PackedStringArray("4.3", "GL Compatibility")
 
 GameState="*res://scripts/game_state.gd"
 PrayerClock="*res://scripts/prayer_clock.gd"
+QualityManager="*res://scripts/quality_manager.gd"
 
 [display]
 

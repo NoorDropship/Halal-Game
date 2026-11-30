@@ -50,9 +50,9 @@ mesh = SubResource("wallet_mesh")
 [node name="HUD" type="Label" parent="UI"]
 offset_left = 16.0
 offset_top = 12.0
-offset_right = 780.0
+offset_right = 900.0
 offset_bottom = 96.0
-text = "Barakah: 0   Noor: 0%   Hajj fund: 0 / 5000"
+text = "Barakah: 0   Noor: 0%   Bad deeds: 0 / 100   FPS: 0"
 
 [node name="Banner" type="Label" parent="UI"]
 anchor_right = 1.0
@@ -81,3 +81,24 @@ text = "You found a lost wallet. What do you do?
 
 [1] Return it to the owner
 [2] Keep it (no one saw...)"
+
+[node name="GameOver" type="Label" parent="UI"]
+anchor_right = 1.0
+anchor_top = 0.3
+anchor_bottom = 0.5
+horizontal_alignment = 1
+visible = false
+text = "YOUR HEART HAS GROWN HEAVY
+
+The bad deeds outweigh the good, and the city's trust is lost.
+
+Press R to begin again — every soul can return."
+
+[node name="QualityLabel" type="Label" parent="UI"]
+anchor_left = 0.55
+anchor_top = 0.93
+anchor_right = 1.0
+anchor_bottom = 0.93
+offset_bottom = 32.0
+horizontal_alignment = 1
+text = "Quality: High [auto]"
