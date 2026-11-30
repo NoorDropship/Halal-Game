@@ -17,6 +17,17 @@ const WATER_COLOR := Color(0.25, 0.55, 0.65)
 const AWNING_COLORS := [Color(0.75, 0.25, 0.2), Color(0.3, 0.55, 0.3), Color(0.9, 0.85, 0.75)]
 const LAMP_GLOW := Color(1.0, 0.85, 0.55)
 const QUADRANT_RADIUS := 58.0
+const PROP_SCENES := {
+	"palm_tall": "res://assets/kenney/nature/tree_palmTall.glb",
+	"palm_short": "res://assets/kenney/nature/tree_palmShort.glb",
+	"column": "res://assets/kenney/nature/statue_column.glb",
+	"fountain": "res://assets/kenney/fantasy-town/fountain-round.glb",
+	"cart": "res://assets/kenney/fantasy-town/cart-high.glb",
+	"fruit": "res://assets/kenney/mini-market/display-fruit.glb",
+	"bread": "res://assets/kenney/mini-market/display-bread.glb",
+	"crate": "res://assets/kenney/pirate/crate.glb",
+	"barrel": "res://assets/kenney/pirate/barrel.glb",
+}
 
 var _specs: Array = []
 var _doors: Array = []
@@ -35,6 +46,7 @@ func _ready() -> void:
 	_build_market()
 	_build_lamps()
 	_build_palms()
+	_build_props()
 	print("Old Town built: %d buildings" % _specs.size())
 
 
@@ -290,9 +302,30 @@ func _build_mosque() -> void:
 		add_child(body)
 
 
+func _add_prop(key: String, pos: Vector3, prop_scale: float, rot_y := 0.0, collide_size := Vector3.ZERO) -> void:
+	var packed: PackedScene = load(PROP_SCENES[key])
+	if packed == null:
+		return
+	var inst: Node3D = packed.instantiate()
+	inst.position = pos
+	inst.rotation.y = rot_y
+	inst.scale = Vector3.ONE * prop_scale
+	add_child(inst)
+	_register_quadrant(_quadrant_of(pos), inst)
+	if collide_size != Vector3.ZERO:
+		var body := StaticBody3D.new()
+		var cs := CollisionShape3D.new()
+		var bs := BoxShape3D.new()
+		bs.size = collide_size
+		cs.shape = bs
+		body.add_child(cs)
+		body.position = Vector3(pos.x, collide_size.y * 0.5, pos.z)
+		add_child(body)
+
+
 func _build_fountain() -> void:
-	_add_cylinder(Vector3(0, 0.5, 0), 3.2, 3.4, 1.0, SANDSTONE_COLORS[2])
-	_add_cylinder(Vector3(0, 0.95, 0), 2.8, 2.8, 0.25, WATER_COLOR)
+	_add_prop("fountain", Vector3(0, 0, 0), 3.2)
+	_add_cylinder(Vector3(0, 0.6, 0), 2.8, 2.8, 0.2, WATER_COLOR)
 	_add_cylinder(Vector3(0, 1.4, 0), 0.3, 0.4, 1.4, SANDSTONE_COLORS[2])
 	_add_sphere(Vector3(0, 2.3, 0), 0.45, WATER_COLOR)
 	var body := StaticBody3D.new()
@@ -342,13 +375,24 @@ func _build_palms() -> void:
 		Vector3(-8, 0, -8), Vector3(8, 0, -8), Vector3(-8, 0, 8),
 		Vector3(8, 0, 8), Vector3(-15, 0, -2), Vector3(15, 0, 2),
 	]
-	var trunks: Array = []
-	var fronds: Array = []
-	for p in spots:
-		trunks.append({"pos": p, "size": Vector3(0.35, 4.0, 0.35)})
-		fronds.append({"pos": Vector3(p.x, 4.1, p.z), "size": Vector3(2.8, 0.6, 2.8)})
-	_spawn_multimesh_box(trunks, Color(0.45, 0.33, 0.22))
-	_spawn_multimesh_box(fronds, Color(0.3, 0.5, 0.25))
+	for i in spots.size():
+		var key := "palm_tall" if i % 2 == 0 else "palm_short"
+		_add_prop(key, spots[i], 4.0, float(i) * 1.3, Vector3(0.8, 5.0, 0.8))
+
+
+func _build_props() -> void:
+	for cx in [-9.0, -5.0, 5.0, 9.0]:
+		_add_prop("column", Vector3(cx, 0, -22.2), 5.5, 0.0, Vector3(1.2, 5.5, 1.2))
+	_add_prop("cart", Vector3(-13.0, 0, 4.2), 2.2, 0.5, Vector3(1.5, 1.9, 3.1))
+	_add_prop("cart", Vector3(13.0, 0, 4.2), 2.2, -0.5, Vector3(1.5, 1.9, 3.1))
+	_add_prop("fruit", Vector3(-8.5, 0, 5.9), 1.6)
+	_add_prop("bread", Vector3(-5.5, 0, 5.9), 1.6)
+	_add_prop("fruit", Vector3(5.5, 0, 5.9), 1.6, 1.0)
+	_add_prop("bread", Vector3(8.5, 0, 5.9), 1.6, 1.0)
+	_add_prop("crate", Vector3(-11.5, 0, 9.4), 1.4, 0.4, Vector3(1.5, 1.1, 1.8))
+	_add_prop("barrel", Vector3(-3.0, 0, 9.6), 1.2, 0.0, Vector3(1.5, 1.4, 1.5))
+	_add_prop("barrel", Vector3(3.0, 0, 9.6), 1.2, 1.0, Vector3(1.5, 1.4, 1.5))
+	_add_prop("crate", Vector3(11.5, 0, 9.4), 1.4, 0.9, Vector3(1.5, 1.1, 1.8))
 
 
 func door_positions() -> Array:
