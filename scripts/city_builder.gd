@@ -20,6 +20,8 @@ const QUADRANT_RADIUS := 58.0
 
 var _specs: Array = []
 var _doors: Array = []
+var _windows: Array = []
+var _window_mat: StandardMaterial3D
 var _quadrant_nodes := {}
 
 
@@ -41,6 +43,8 @@ func _quadrant_of(pos: Vector3) -> int:
 
 
 func _process(_delta: float) -> void:
+	if _window_mat != null:
+		_window_mat.emission_energy_multiplier = clampf(1.0 - PrayerClock.daylight(), 0.0, 1.0) * 2.5
 	var player := get_node_or_null("../Player") as Node3D
 	if player == null:
 		return
@@ -59,6 +63,14 @@ func _tint_ground() -> void:
 	var ground_mesh := get_node("../Ground/GroundMesh") as MeshInstance3D
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = Color(0.82, 0.72, 0.55)
+	var noise := FastNoiseLite.new()
+	noise.frequency = 0.15
+	var tex := NoiseTexture2D.new()
+	tex.noise = noise
+	tex.width = 128
+	tex.height = 128
+	mat.albedo_texture = tex
+	mat.uv1_scale = Vector3(8, 8, 8)
 	mat.roughness = 1.0
 	ground_mesh.material_override = mat
 
@@ -83,6 +95,32 @@ func _add_building(pos: Vector3, size: Vector3) -> void:
 	var ci := _color_index_for(int(pos.x), int(pos.z))
 	_specs.append({"pos": pos, "size": size, "color": ci})
 	_add_door_spec(pos, size)
+	_add_window_specs(pos, size)
+
+
+func _add_window_specs(pos: Vector3, size: Vector3) -> void:
+	var dir := Vector3(-pos.x, 0.0, -pos.z).normalized()
+	var rows := int(size.y / 2.2)
+	if rows < 1:
+		return
+	var facade_offset: Vector3
+	var horizontal: Vector3
+	if absf(dir.z) >= absf(dir.x):
+		var s := signf(dir.z)
+		facade_offset = Vector3(0, 0, s * (size.z * 0.5 + 0.08))
+		horizontal = Vector3(1, 0, 0)
+	else:
+		var s := signf(dir.x)
+		facade_offset = Vector3(s * (size.x * 0.5 + 0.08), 0, 0)
+		horizontal = Vector3(0, 0, 1)
+	for row in rows:
+		var wy := 1.7 + float(row) * 2.0
+		if wy > size.y - 0.6:
+			break
+		for col in [-1.6, 1.6]:
+			var wpos := pos + facade_offset + horizontal * float(col) + Vector3(0, wy, 0)
+			var wsize: Vector3 = Vector3(0.9, 1.2, 0.12) if absf(horizontal.x) > 0.0 else Vector3(0.12, 1.2, 0.9)
+			_windows.append({"pos": wpos, "size": wsize})
 
 
 func _add_door_spec(pos: Vector3, size: Vector3) -> void:
@@ -136,6 +174,11 @@ func _instance_buildings() -> void:
 		var color: Color = DOOR_COLOR if color_index == -1 else SANDSTONE_COLORS[color_index]
 		var mmi := _spawn_multimesh_box(groups[key], color)
 		_register_quadrant(quadrant, mmi)
+	_window_mat = _mat(Color(0.15, 0.2, 0.28))
+	_window_mat.emission_enabled = true
+	_window_mat.emission = Color(1.0, 0.8, 0.45)
+	_window_mat.emission_energy_multiplier = 0.0
+	_spawn_multimesh_box(_windows, Color(0.15, 0.2, 0.28), Color(0, 0, 0), _window_mat)
 
 
 func _register_quadrant(quadrant: int, node: Node3D) -> void:
@@ -144,13 +187,15 @@ func _register_quadrant(quadrant: int, node: Node3D) -> void:
 	_quadrant_nodes[quadrant] = arr
 
 
-func _spawn_multimesh_box(entries: Array, color: Color, emission := Color(0, 0, 0)) -> MultiMeshInstance3D:
+func _spawn_multimesh_box(entries: Array, color: Color, emission := Color(0, 0, 0), mat_override: StandardMaterial3D = null) -> MultiMeshInstance3D:
 	if entries.is_empty():
-		return
+		return null
 	var box := BoxMesh.new()
 	box.size = Vector3.ONE
 	var mat := _mat(color)
-	if emission != Color(0, 0, 0):
+	if mat_override != null:
+		mat = mat_override
+	if emission != Color(0, 0, 0) and mat_override == null:
 		mat.emission_enabled = true
 		mat.emission = emission
 		mat.emission_energy_multiplier = 2.0

@@ -44,6 +44,7 @@ func _on_stats_changed(_a: int = 0, _b: int = 0, _c: String = "") -> void:
 func _on_quality_changed(tier_name: String, auto: bool) -> void:
 	var mode := "auto" if auto else "manual"
 	quality_label.text = "Quality: %s [%s]  (Q to change)" % [tier_name, mode]
+	sun.shadow_enabled = tier_name == "High"
 
 
 func _on_game_over() -> void:
