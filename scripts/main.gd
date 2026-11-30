@@ -103,6 +103,8 @@ func _update_sun() -> void:
 	var day := PrayerClock.daylight()
 	sun.rotation_degrees = Vector3(lerpf(170.0, 10.0, day), -30.0, 0.0)
 	sun.light_energy = clampf(sin(day * PI) * 1.1, 0.15, 1.1)
+	var edge := clampf(absf(day - 0.5) * 2.0, 0.0, 1.0)
+	sun.light_color = Color(1.0, 1.0, 1.0).lerp(Color(1.0, 0.72, 0.45), edge)
 
 
 func _update_wallet_prompt() -> void:
